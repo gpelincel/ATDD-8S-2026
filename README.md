@@ -12,7 +12,7 @@ Esta solução evolui o projeto para uma **Arquitetura de Monólito Modular Híb
 | Rodada | Requisitos | Status | Principais Entregas no Código |
 |:-------|:-----------|:-------|:------------------------------|
 | **Rodada 1** | `RF01`, `RF02` (+ `RNF01`, `RNF04`, `RNF05`) | ✅ **Concluído** | Módulos `colaboradores` (`/api/colaboradores`), catálogo corporativo em `cursos` (`/api/cursos`), módulo `competencias` (`/api/competencias`) com Porta Anti-Corrupção (`ClassificadorCompetenciaMlPort`), cache `@Cacheable`, timeouts `< 1.2s`, fallback resiliente e serviço Python `ai-service` (`POST /ml/classificar` com scikit-learn). |
-| **Rodada 2** | `RF03`, `RF04` (+ `RNF03`) | ⏳ **Pendente** | Recomendação personalizada de cursos com RAG sobre documentos institucionais (`modules/recomendacoes`) e coordenação por Agentes de IA com consentimento explícito, proteção de PII e controle de ferramentas (`modules/agentes`). |
+| **Rodada 2** | `RF03`, `RF04` (+ `RNF03`) | ✅ **Concluído** | Módulo `recomendacoes` (`/api/recomendacoes`) com base de documentos institucionais e integração RAG (`POST /rag/recomendar` com TF-IDF/similaridade); módulo `agentes` (`/api/agentes/orientacoes`) com `PoliticaSegurancaAgenteService` exigindo autorização explícita (`PATCH /api/colaboradores/{id}/autorizacao-agente-ia`), mascaramento de PII (CPF/e-mail/telefone) e *allowlist* + *output guardrail* de ferramentas. |
 | **Rodada 3** | `RF05` (+ `RNF02`) | ⏳ **Pendente** | Acompanhamento de solicitações de treinamento de modelos (`modules/treinamentos`) com mensageria assíncrona RabbitMQ e contingência resiliente quando o serviço de ML estiver indisponível. |
 
 ---

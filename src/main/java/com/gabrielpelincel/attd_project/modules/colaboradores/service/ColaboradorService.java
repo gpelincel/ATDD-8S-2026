@@ -86,6 +86,21 @@ public class ColaboradorService implements ColaboradorPort {
         colaboradorRepository.save(colaborador);
     }
 
+    @Override
+    @Transactional
+    public void atualizarAutorizacaoAgenteIa(Long colaboradorId, boolean autorizado) {
+        Colaborador colaborador = obterEntidadePorId(colaboradorId);
+        colaborador.definirAutorizacaoAgenteIa(autorizado);
+        colaboradorRepository.save(colaborador);
+    }
+
+    @Transactional
+    public ColaboradorResponseDTO alterarConsentimentoAgenteIa(Long colaboradorId, boolean autorizado) {
+        Colaborador colaborador = obterEntidadePorId(colaboradorId);
+        colaborador.definirAutorizacaoAgenteIa(autorizado);
+        return new ColaboradorResponseDTO(colaboradorRepository.save(colaborador));
+    }
+
     private Colaborador obterEntidadePorId(Long id) {
         return colaboradorRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Colaborador não encontrado com o ID: " + id));

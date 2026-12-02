@@ -2,8 +2,8 @@
 
 > **Status da Implementação Incremental:**
 > - ✅ **Rodada 1 (Concluída):** `RF01` (Cadastro e consulta de colaboradores e cursos) + `RF02` (Classificação de nível de competência via ML em Python) + `RNF01` (SLA <= 2s p95 com cache, timeouts e métricas para 300 usuários simultâneos), `RNF04` (Isolamento por Porta Anti-Corrupção e fallback resiliente) e `RNF05` (Baixo custo operacional).
-> - ⏳ **Rodada 2 (Próxima):** `RF03` (Recomendação de cursos com RAG sobre documentos institucionais) + `RF04` (Agentes de IA para orientação e acompanhamento com autorização) + `RNF03` (Proteção de dados pessoais e controle de acesso dos agentes).
-> - ⏳ **Rodada 3 (Prevista):** `RF05` (Acompanhamento de solicitações de treinamento de modelos) + `RNF02` (Aceitação contínua de treinamentos via RabbitMQ / resiliência quando o serviço de ML estiver indisponível).
+> - ✅ **Rodada 2 (Concluída):** `RF03` (Recomendação personalizada de cursos com RAG sobre documentos institucionais em `modules/recomendacoes` + `POST /rag/recomendar`) + `RF04` (Agentes de IA para orientação e acompanhamento mediante autorização explícita em `modules/agentes` + `POST /agentes/coordenar`) + `RNF03` (*Policy Enforcement Point* com consentimento obrigatório, mascaramento automático de PII/LGPD e *allowlist* + *output guardrail* de ferramentas).
+> - ⏳ **Rodada 3 (Próxima):** `RF05` (Acompanhamento de solicitações de treinamento de modelos) + `RNF02` (Aceitação contínua de treinamentos via RabbitMQ / contingência quando o serviço de ML estiver indisponível).
 
 ---
 
@@ -23,16 +23,16 @@ ATDD-8S-2026/
 │       ├── colaboradores/                            # [RF01] Gestão de colaboradores + ColaboradorPort (contrato público)
 │       ├── cursos/                                   # [RF01] Catálogo corporativo + CursoCatalogoPort + legado preservado
 │       ├── competencias/                             # [RF02/RNF01/RNF04] Avaliação ML + ClassificadorCompetenciaMlPort (ACL)
-│       ├── recomendacoes/                            # [RF03 - Rodada 2] Integração RAG com documentos institucionais
-│       ├── agentes/                                  # [RF04/RNF03 - Rodada 2] Governança de consentimento, PII e escopo de agentes
+│       ├── recomendacoes/                            # [RF03/RNF03] Base documental institucional + MotorRagPort (ACL)
+│       ├── agentes/                                  # [RF04/RNF03] Policy Enforcement Point (consentimento, PII e escopo) + OrquestradorAgenteIaPort
 │       ├── treinamentos/                             # [RF05/RNF02 - Rodada 3] Gestão de jobs de treinamento + RabbitMQ/Outbox
 │       └── (conquistas, ranking, recompensas)        # Módulos legados de gamificação preservados sem regressão
 │
 └── ai-service/                                       # Serviço Especializado de IA (Python 3.11 + FastAPI)
     └── app/
         ├── ml/                                       # [RF02] Classificador scikit-learn pré-aquecido em memória
-        ├── rag/                                      # [RF03 - Rodada 2] Indexação e busca em documentos institucionais
-        ├── agents/                                   # [RF04 - Rodada 2] Coordenador de orientação de aprendizagem
+        ├── rag/                                      # [RF03] Recuperação vetorial TF-IDF sobre documentos institucionais
+        ├── agents/                                   # [RF04] Coordenador supervisionado de orientação e acompanhamento
         └── training/                                 # [RF05/RNF02 - Rodada 3] Worker RabbitMQ de treinamento de modelos
 ```
 

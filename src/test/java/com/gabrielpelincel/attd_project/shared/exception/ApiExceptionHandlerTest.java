@@ -54,6 +54,20 @@ public class ApiExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Deve tratar AcessoAgenteNegadoException e retornar HTTP 403 Forbidden (RNF03)")
+    void deveTratarAcessoAgenteNegadoException() {
+        AcessoAgenteNegadoException ex = new AcessoAgenteNegadoException("Autorização não concedida");
+
+        ResponseEntity<Map<String, Object>> response = exceptionHandler.handleForbidden(ex);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(403, response.getBody().get("status"));
+        assertEquals("Autorização não concedida", response.getBody().get("erro"));
+        assertNotNull(response.getBody().get("timestamp"));
+    }
+
+    @Test
     @DisplayName("Deve tratar MethodArgumentNotValidException e mapear os erros de validação de campos")
     void deveTratarMethodArgumentNotValidException() {
         MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);

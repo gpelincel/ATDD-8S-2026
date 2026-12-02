@@ -22,4 +22,6 @@ public interface ColaboradorPort {
     ColaboradorResumo buscarResumoPorId(Long colaboradorId);
 
     void atualizarNivelCompetencia(Long colaboradorId, NivelCompetencia novoNivel);
+
+    void atualizarAutorizacaoAgenteIa(Long colaboradorId, boolean autorizado);
 }

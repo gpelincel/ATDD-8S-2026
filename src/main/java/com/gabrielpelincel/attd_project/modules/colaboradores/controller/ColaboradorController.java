@@ -36,4 +36,11 @@ public class ColaboradorController {
     public ResponseEntity<ColaboradorResponseDTO> buscarColaborador(@PathVariable Long id) {
         return ResponseEntity.ok(colaboradorService.buscarPorId(id));
     }
+
+    @PatchMapping("/{id}/autorizacao-agente-ia")
+    public ResponseEntity<ColaboradorResponseDTO> alterarAutorizacaoAgenteIa(
+            @PathVariable Long id,
+            @RequestParam boolean autorizado) {
+        return ResponseEntity.ok(colaboradorService.alterarConsentimentoAgenteIa(id, autorizado));
+    }
 }
