@@ -1,6 +1,48 @@
-# Educação Continuada Gamificada
+# Educação Continuada Gamificada & Plataforma Corporativa Inteligente (AF)
 
-## Descrição do Estudo de Caso
+## Arquitetura da Prova AF — Plataforma Inteligente de Educação Corporativa
+
+Esta solução evolui o projeto para uma **Arquitetura de Monólito Modular Híbrida (Alternativa A)** integrando o Core de negócio em **Java 17 / Spring Boot** a um serviço especializado de Inteligência Artificial em **Python / FastAPI** (Machine Learning, RAG e Agentes de IA) e mensageria assíncrona com **RabbitMQ**.
+
+👉 **Documentação Arquitetural Completa (Comando da Questão — Itens `a`, `b`, `c`, `d` e `e`, Diagrama C4 de Contêineres, Matriz REST vs. RabbitMQ, ASRs e ADR-002):**
+- **[docs/arquitetura/README.md](docs/arquitetura/README.md)**
+
+### Progresso da Implementação Incremental (em lotes)
+
+| Rodada | Requisitos | Status | Principais Entregas no Código |
+|:-------|:-----------|:-------|:------------------------------|
+| **Rodada 1** | `RF01`, `RF02` (+ `RNF01`, `RNF04`, `RNF05`) | ✅ **Concluído** | Módulos `colaboradores` (`/api/colaboradores`), catálogo corporativo em `cursos` (`/api/cursos`), módulo `competencias` (`/api/competencias`) com Porta Anti-Corrupção (`ClassificadorCompetenciaMlPort`), cache `@Cacheable`, timeouts `< 1.2s`, fallback resiliente e serviço Python `ai-service` (`POST /ml/classificar` com scikit-learn). |
+| **Rodada 2** | `RF03`, `RF04` (+ `RNF03`) | ✅ **Concluído** | Módulo `recomendacoes` (`/api/recomendacoes`) com base de documentos institucionais e integração RAG (`POST /rag/recomendar` com TF-IDF/similaridade); módulo `agentes` (`/api/agentes/orientacoes`) com `PoliticaSegurancaAgenteService` exigindo autorização explícita (`PATCH /api/colaboradores/{id}/autorizacao-agente-ia`), mascaramento de PII (CPF/e-mail/telefone) e *allowlist* + *output guardrail* de ferramentas. |
+| **Rodada 3** | `RF05` (+ `RNF02`) | ✅ **Concluído** | Módulo `treinamentos` (`POST /api/treinamentos` retornando `202 Accepted`, `GET /api/treinamentos/{id}` e `/protocolos/{protocolo}`) com topologia RabbitMQ durável + DLQ (`RabbitMqTreinamentoConfig`), contingência local *Outbox* com reenvio agendado (`@Scheduled`) quando o serviço/broker ML está indisponível, consumidor de eventos AMQP (`TreinamentoEventoAmqpListener`) e Worker Python (`ai-service/app/training/worker.py`). |
+
+### Principais Endpoints da Plataforma Corporativa (Spring Boot Core)
+
+- **Colaboradores (`RF01` / `RF04`):** `POST /api/colaboradores`, `GET /api/colaboradores`, `GET /api/colaboradores/{id}`, `PATCH /api/colaboradores/{id}/autorizacao-agente-ia`
+- **Cursos Corporativos (`RF01`):** `POST /api/cursos`, `GET /api/cursos`, `GET /api/cursos/{id}`
+- **Competências & ML (`RF02` / `RNF01` / `RNF04`):** `POST /api/competencias/classificar`, `GET /api/competencias/colaboradores/{colaboradorId}`, `GET /api/competencias/colaboradores/{colaboradorId}/historico`
+- **Recomendações por RAG (`RF03` / `RNF03`):** `POST /api/recomendacoes/documentos`, `GET /api/recomendacoes/documentos`, `POST /api/recomendacoes/colaboradores/{colaboradorId}`, `GET /api/recomendacoes/colaboradores/{colaboradorId}`
+- **Agentes de IA Governados (`RF04` / `RNF03`):** `POST /api/agentes/orientacoes`, `GET /api/agentes/colaboradores/{colaboradorId}/orientacoes`
+- **Treinamentos Assíncronos de ML (`RF05` / `RNF02`):** `POST /api/treinamentos`, `GET /api/treinamentos`, `GET /api/treinamentos/{id}`, `GET /api/treinamentos/protocolos/{protocolo}`, `POST /api/treinamentos/contingencia/reprocessar`
+
+### Como Executar Toda a Plataforma com Docker
+
+Na raiz do projeto, execute apenas:
+
+```bash
+docker compose up --build
+```
+
+Serviços disponibilizados automaticamente:
+- **Core API (Spring Boot + Swagger UI):** `http://localhost:8080/swagger-ui.html`
+- **AI & Cognitive Service (Python FastAPI Docs):** `http://localhost:8000/docs`
+- **Frontend Web (Vue 3):** `http://localhost:5173`
+- **RabbitMQ Management (`admin` / `admin`):** `http://localhost:15672`
+- **pgAdmin (`admin@admin.com` / `admin`):** `http://localhost:5050`
+- **Prometheus / Grafana (`admin` / `admin`):** `http://localhost:9090` / `http://localhost:3000`
+
+---
+
+## Histórico Legado (AC1) — Descrição do Estudo de Caso Inicial
 
 Uma determinada plataforma vende cursos online e EAD no modelo de assinaturas. O
 aluno paga um valor mensal e tem acesso a um conjunto de cursos para assinatura
