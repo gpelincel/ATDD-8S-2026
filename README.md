@@ -13,7 +13,16 @@ Esta solução evolui o projeto para uma **Arquitetura de Monólito Modular Híb
 |:-------|:-----------|:-------|:------------------------------|
 | **Rodada 1** | `RF01`, `RF02` (+ `RNF01`, `RNF04`, `RNF05`) | ✅ **Concluído** | Módulos `colaboradores` (`/api/colaboradores`), catálogo corporativo em `cursos` (`/api/cursos`), módulo `competencias` (`/api/competencias`) com Porta Anti-Corrupção (`ClassificadorCompetenciaMlPort`), cache `@Cacheable`, timeouts `< 1.2s`, fallback resiliente e serviço Python `ai-service` (`POST /ml/classificar` com scikit-learn). |
 | **Rodada 2** | `RF03`, `RF04` (+ `RNF03`) | ✅ **Concluído** | Módulo `recomendacoes` (`/api/recomendacoes`) com base de documentos institucionais e integração RAG (`POST /rag/recomendar` com TF-IDF/similaridade); módulo `agentes` (`/api/agentes/orientacoes`) com `PoliticaSegurancaAgenteService` exigindo autorização explícita (`PATCH /api/colaboradores/{id}/autorizacao-agente-ia`), mascaramento de PII (CPF/e-mail/telefone) e *allowlist* + *output guardrail* de ferramentas. |
-| **Rodada 3** | `RF05` (+ `RNF02`) | ⏳ **Pendente** | Acompanhamento de solicitações de treinamento de modelos (`modules/treinamentos`) com mensageria assíncrona RabbitMQ e contingência resiliente quando o serviço de ML estiver indisponível. |
+| **Rodada 3** | `RF05` (+ `RNF02`) | ✅ **Concluído** | Módulo `treinamentos` (`POST /api/treinamentos` retornando `202 Accepted`, `GET /api/treinamentos/{id}` e `/protocolos/{protocolo}`) com topologia RabbitMQ durável + DLQ (`RabbitMqTreinamentoConfig`), contingência local *Outbox* com reenvio agendado (`@Scheduled`) quando o serviço/broker ML está indisponível, consumidor de eventos AMQP (`TreinamentoEventoAmqpListener`) e Worker Python (`ai-service/app/training/worker.py`). |
+
+### Principais Endpoints da Plataforma Corporativa (Spring Boot Core)
+
+- **Colaboradores (`RF01` / `RF04`):** `POST /api/colaboradores`, `GET /api/colaboradores`, `GET /api/colaboradores/{id}`, `PATCH /api/colaboradores/{id}/autorizacao-agente-ia`
+- **Cursos Corporativos (`RF01`):** `POST /api/cursos`, `GET /api/cursos`, `GET /api/cursos/{id}`
+- **Competências & ML (`RF02` / `RNF01` / `RNF04`):** `POST /api/competencias/classificar`, `GET /api/competencias/colaboradores/{colaboradorId}`, `GET /api/competencias/colaboradores/{colaboradorId}/historico`
+- **Recomendações por RAG (`RF03` / `RNF03`):** `POST /api/recomendacoes/documentos`, `GET /api/recomendacoes/documentos`, `POST /api/recomendacoes/colaboradores/{colaboradorId}`, `GET /api/recomendacoes/colaboradores/{colaboradorId}`
+- **Agentes de IA Governados (`RF04` / `RNF03`):** `POST /api/agentes/orientacoes`, `GET /api/agentes/colaboradores/{colaboradorId}/orientacoes`
+- **Treinamentos Assíncronos de ML (`RF05` / `RNF02`):** `POST /api/treinamentos`, `GET /api/treinamentos`, `GET /api/treinamentos/{id}`, `GET /api/treinamentos/protocolos/{protocolo}`, `POST /api/treinamentos/contingencia/reprocessar`
 
 ---
 

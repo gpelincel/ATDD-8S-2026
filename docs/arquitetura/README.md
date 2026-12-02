@@ -1,9 +1,9 @@
 # Proposta de Arquitetura de Software — Plataforma Inteligente de Educação Corporativa (Prova AF)
 
-> **Status da Implementação Incremental:**
+> **Status da Implementação Incremental (100% Concluída):**
 > - ✅ **Rodada 1 (Concluída):** `RF01` (Cadastro e consulta de colaboradores e cursos) + `RF02` (Classificação de nível de competência via ML em Python) + `RNF01` (SLA <= 2s p95 com cache, timeouts e métricas para 300 usuários simultâneos), `RNF04` (Isolamento por Porta Anti-Corrupção e fallback resiliente) e `RNF05` (Baixo custo operacional).
 > - ✅ **Rodada 2 (Concluída):** `RF03` (Recomendação personalizada de cursos com RAG sobre documentos institucionais em `modules/recomendacoes` + `POST /rag/recomendar`) + `RF04` (Agentes de IA para orientação e acompanhamento mediante autorização explícita em `modules/agentes` + `POST /agentes/coordenar`) + `RNF03` (*Policy Enforcement Point* com consentimento obrigatório, mascaramento automático de PII/LGPD e *allowlist* + *output guardrail* de ferramentas).
-> - ⏳ **Rodada 3 (Próxima):** `RF05` (Acompanhamento de solicitações de treinamento de modelos) + `RNF02` (Aceitação contínua de treinamentos via RabbitMQ / contingência quando o serviço de ML estiver indisponível).
+> - ✅ **Rodada 3 (Concluída):** `RF05` (Solicitação `202 Accepted` e acompanhamento de progresso de treinamento de modelos por ID/protocolo em `modules/treinamentos`) + `RNF02` (Topologia RabbitMQ com filas duráveis + DLQ + contingência local *Outbox* com reprocessamento automático `@Scheduled` e Worker Python AMQP `app.training.worker`).
 
 ---
 
@@ -25,15 +25,15 @@ ATDD-8S-2026/
 │       ├── competencias/                             # [RF02/RNF01/RNF04] Avaliação ML + ClassificadorCompetenciaMlPort (ACL)
 │       ├── recomendacoes/                            # [RF03/RNF03] Base documental institucional + MotorRagPort (ACL)
 │       ├── agentes/                                  # [RF04/RNF03] Policy Enforcement Point (consentimento, PII e escopo) + OrquestradorAgenteIaPort
-│       ├── treinamentos/                             # [RF05/RNF02 - Rodada 3] Gestão de jobs de treinamento + RabbitMQ/Outbox
+│       ├── treinamentos/                             # [RF05/RNF02] Gestão de jobs de treinamento + RabbitMQ durável/DLQ + Outbox contingência
 │       └── (conquistas, ranking, recompensas)        # Módulos legados de gamificação preservados sem regressão
 │
-└── ai-service/                                       # Serviço Especializado de IA (Python 3.11 + FastAPI)
+└── ai-service/                                       # Serviço Especializado de IA (Python 3.11 + FastAPI + Worker AMQP)
     └── app/
         ├── ml/                                       # [RF02] Classificador scikit-learn pré-aquecido em memória
         ├── rag/                                      # [RF03] Recuperação vetorial TF-IDF sobre documentos institucionais
         ├── agents/                                   # [RF04] Coordenador supervisionado de orientação e acompanhamento
-        └── training/                                 # [RF05/RNF02 - Rodada 3] Worker RabbitMQ de treinamento de modelos
+        └── training/                                 # [RF05/RNF02] Worker RabbitMQ (pika + scikit-learn) com eventos de progresso
 ```
 
 #### Justificativa Técnica pelos Cinco Critérios

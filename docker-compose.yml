@@ -22,11 +22,33 @@ services:
     depends_on:
       - postgres-db
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq-broker
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
   ai-service:
     build: ./ai-service
     container_name: ai-service-python
     ports:
       - "8000:8000"
+
+  ml-worker:
+    build: ./ai-service
+    container_name: ml-training-worker
+    command: ["python", "-m", "app.training.worker"]
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin
+    depends_on:
+      - rabbitmq
 
   api:
     build: .
@@ -39,11 +61,16 @@ services:
       - DB_USER=admin
       - DB_PASS=admin
       - AI_SERVICE_BASE_URL=http://ai-service:8000
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin
       - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=prometheus,health,info
       - MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED=true
     depends_on:
       - postgres-db
       - ai-service
+      - rabbitmq
 
   prometheus:
     image: prom/prometheus:latest
