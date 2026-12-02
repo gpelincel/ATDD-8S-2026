@@ -22,6 +22,12 @@ services:
     depends_on:
       - postgres-db
 
+  ai-service:
+    build: ./ai-service
+    container_name: ai-service-python
+    ports:
+      - "8000:8000"
+
   api:
     build: .
     container_name: api-gamificada
@@ -32,10 +38,12 @@ services:
       - DB_URL=jdbc:postgresql://postgres-db:5432/atdd
       - DB_USER=admin
       - DB_PASS=admin
+      - AI_SERVICE_BASE_URL=http://ai-service:8000
       - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=prometheus,health,info
       - MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED=true
     depends_on:
       - postgres-db
+      - ai-service
 
   prometheus:
     image: prom/prometheus:latest

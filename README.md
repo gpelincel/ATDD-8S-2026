@@ -1,6 +1,23 @@
-# Educação Continuada Gamificada
+# Educação Continuada Gamificada & Plataforma Corporativa Inteligente (AF)
 
-## Descrição do Estudo de Caso
+## Arquitetura da Prova AF — Plataforma Inteligente de Educação Corporativa
+
+Esta solução evolui o projeto para uma **Arquitetura de Monólito Modular Híbrida (Alternativa A)** integrando o Core de negócio em **Java 17 / Spring Boot** a um serviço especializado de Inteligência Artificial em **Python / FastAPI** (Machine Learning, RAG e Agentes de IA) e mensageria assíncrona com **RabbitMQ**.
+
+👉 **Documentação Arquitetural Completa (Comando da Questão — Itens `a`, `b`, `c`, `d` e `e`, Diagrama C4 de Contêineres, Matriz REST vs. RabbitMQ, ASRs e ADR-002):**
+- **[docs/arquitetura/README.md](docs/arquitetura/README.md)**
+
+### Progresso da Implementação Incremental (em lotes)
+
+| Rodada | Requisitos | Status | Principais Entregas no Código |
+|:-------|:-----------|:-------|:------------------------------|
+| **Rodada 1** | `RF01`, `RF02` (+ `RNF01`, `RNF04`, `RNF05`) | ✅ **Concluído** | Módulos `colaboradores` (`/api/colaboradores`), catálogo corporativo em `cursos` (`/api/cursos`), módulo `competencias` (`/api/competencias`) com Porta Anti-Corrupção (`ClassificadorCompetenciaMlPort`), cache `@Cacheable`, timeouts `< 1.2s`, fallback resiliente e serviço Python `ai-service` (`POST /ml/classificar` com scikit-learn). |
+| **Rodada 2** | `RF03`, `RF04` (+ `RNF03`) | ⏳ **Pendente** | Recomendação personalizada de cursos com RAG sobre documentos institucionais (`modules/recomendacoes`) e coordenação por Agentes de IA com consentimento explícito, proteção de PII e controle de ferramentas (`modules/agentes`). |
+| **Rodada 3** | `RF05` (+ `RNF02`) | ⏳ **Pendente** | Acompanhamento de solicitações de treinamento de modelos (`modules/treinamentos`) com mensageria assíncrona RabbitMQ e contingência resiliente quando o serviço de ML estiver indisponível. |
+
+---
+
+## Histórico Legado (AC1) — Descrição do Estudo de Caso Inicial
 
 Uma determinada plataforma vende cursos online e EAD no modelo de assinaturas. O
 aluno paga um valor mensal e tem acesso a um conjunto de cursos para assinatura

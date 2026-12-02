@@ -40,6 +40,20 @@ public class ApiExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Deve tratar RecursoNaoEncontradoException e retornar HTTP 404 Not Found")
+    void deveTratarRecursoNaoEncontradoException() {
+        RecursoNaoEncontradoException ex = new RecursoNaoEncontradoException("Colaborador não encontrado");
+
+        ResponseEntity<Map<String, Object>> response = exceptionHandler.handleNotFound(ex);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(404, response.getBody().get("status"));
+        assertEquals("Colaborador não encontrado", response.getBody().get("erro"));
+        assertNotNull(response.getBody().get("timestamp"));
+    }
+
+    @Test
     @DisplayName("Deve tratar MethodArgumentNotValidException e mapear os erros de validação de campos")
     void deveTratarMethodArgumentNotValidException() {
         MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);
