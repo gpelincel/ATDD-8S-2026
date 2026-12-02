@@ -24,6 +24,22 @@ Esta solução evolui o projeto para uma **Arquitetura de Monólito Modular Híb
 - **Agentes de IA Governados (`RF04` / `RNF03`):** `POST /api/agentes/orientacoes`, `GET /api/agentes/colaboradores/{colaboradorId}/orientacoes`
 - **Treinamentos Assíncronos de ML (`RF05` / `RNF02`):** `POST /api/treinamentos`, `GET /api/treinamentos`, `GET /api/treinamentos/{id}`, `GET /api/treinamentos/protocolos/{protocolo}`, `POST /api/treinamentos/contingencia/reprocessar`
 
+### Como Executar Toda a Plataforma com Docker
+
+Na raiz do projeto, execute apenas:
+
+```bash
+docker compose up --build
+```
+
+Serviços disponibilizados automaticamente:
+- **Core API (Spring Boot + Swagger UI):** `http://localhost:8080/swagger-ui.html`
+- **AI & Cognitive Service (Python FastAPI Docs):** `http://localhost:8000/docs`
+- **Frontend Web (Vue 3):** `http://localhost:5173`
+- **RabbitMQ Management (`admin` / `admin`):** `http://localhost:15672`
+- **pgAdmin (`admin@admin.com` / `admin`):** `http://localhost:5050`
+- **Prometheus / Grafana (`admin` / `admin`):** `http://localhost:9090` / `http://localhost:3000`
+
 ---
 
 ## Histórico Legado (AC1) — Descrição do Estudo de Caso Inicial
